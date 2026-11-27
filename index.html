@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Defuse the Bomb: Zero & First Conditionals</title>
+<style>
+:root{--bg:#f3f1ec;--card:#fff;--ink:#1b1b1f;--mut:#5d5d66;--line:#d8d5cc;--acc:#d62828;--ok:#1f8a4c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="light"]){}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101114;--card:#1b1d22;--ink:#f2f2f4;--mut:#a3a6b0;--line:#33363d;--acc:#ff4d4d;--ok:#3ddc84}}
+:root[data-theme="dark"]{--bg:#101114;--card:#1b1d22;--ink:#f2f2f4;--mut:#a3a6b0;--line:#33363d;--acc:#ff4d4d;--ok:#3ddc84}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:680px;padding:20px 16px 40px;text-align:center}
+h1{font-size:1.5rem;margin:8px 0 4px}
+p{color:var(--mut);line-height:1.5;margin:6px 0}
+.timer{font:700 3.2rem ui-monospace,Menlo,Consolas,monospace;background:#000;color:#ff3b30;border-radius:14px;padding:6px 22px;display:inline-block;letter-spacing:.08em;margin:10px 0}
+.timer.low{animation:b .5s infinite}
+@keyframes b{50%{opacity:.35}}
+.wires{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+.wire{width:12px;height:56px;border-radius:7px;transition:.3s}
+.wire.cut{height:18px;opacity:.3;transform:translateY(20px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:10px}
+.tag{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.q{font-size:1.35rem;font-weight:650;margin:10px 0 14px;line-height:1.35}
+.opts{display:grid;gap:10px}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:13px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}
+button.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 22%,var(--card))}
+button.bad{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+button.main{background:var(--acc);color:#fff;border-color:var(--acc);font-size:1.1rem;margin-top:14px;padding:13px 28px}
+.fb{margin-top:12px;min-height:3em;font-weight:600}
+.big{font-size:3.6rem;margin:6px 0}
+.hide{display:none}
+.shake{animation:s .4s}
+@keyframes s{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.boom{animation:f .6s 3}
+@keyframes f{50%{background:#ff4d4d}}
+</style>
+</head>
+<body>
+<main id="app">
+  <div id="start">
+    <div class="big">💣</div>
+    <h1>Defuse the Bomb</h1>
+    <p>Zero & First Conditionals</p>
+    <p>Answer 15 questions. Each correct answer cuts a wire. A mistake costs 20 seconds. Cut all 15 wires before the timer hits 0:00!</p>
+    <button class="main" onclick="go()">Start</button>
+  </div>
+  <div id="game" class="hide">
+    <div class="timer" id="t">05:00</div>
+    <div class="wires" id="w"></div>
+    <div class="card">
+      <div class="tag" id="tag"></div>
+      <div class="q" id="q"></div>
+      <div class="opts" id="o"></div>
+      <div class="fb" id="fb"></div>
+      <button class="main hide" id="nx" onclick="next()">Next wire →</button>
+    </div>
+  </div>
+  <div id="end" class="hide">
+    <div class="big" id="ei"></div>
+    <h1 id="et"></h1>
+    <p id="es"></p>
+    <button class="main" onclick="go()">Play again</button>
+  </div>
+</main>
+<script>
+var C=["#e63946","#f4a261","#ffd60a","#2a9d8f","#4895ef","#b5179e","#ff7b00","#80ed99","#00b4d8","#9d4edd","#ff4d6d","#c0c0c0","#06d6a0","#f72585","#8d99ae"];
+var Q=[
+{g:"Zero or First?",q:"If you heat ice, it melts.",o:["Zero","First"],a:0,w:"Zero: it is a general fact that is always true (if + present, present)."},
+{g:"Zero or First?",q:"If I miss the bus, I will be late for school.",o:["Zero","First"],a:1,w:"First: a real possibility in the future (if + present, will + verb)."},
+{g:"Complete the sentence",q:"If it rains tomorrow, I ___ at home.",o:["will stay","stay","would stay"],a:0,w:"First conditional: if + present, will + verb."},
+{g:"Complete the sentence",q:"If water reaches 0°C, it ___.",o:["freezes","will freezing","freezed"],a:0,w:"Zero conditional: a fact, so present simple in both parts."},
+{g:"Find the error",q:"If I will study, I will pass the exam.",o:["If I study, I will pass the exam.","If I will study, I pass the exam.","If I studied, I will pass the exam."],a:0,w:"Never use will after if. Use the present simple: If I study…"},
+{g:"Find the error",q:"If I find your wallet, I call you.",o:["If I will find your wallet, I call you.","If I find your wallet, I will call you.","If I found your wallet, I call you."],a:1,w:"A future possibility needs will in the result part: I will call you."},
+{g:"Zero or First?",q:"If you don’t water plants, they die.",o:["Zero","First"],a:0,w:"Zero: a general fact (if + present, present)."},
+{g:"Zero or First?",q:"If I get a good grade, my parents will buy me a phone.",o:["Zero","First"],a:1,w:"First: a real possibility in the future (if + present, will + verb)."},
+{g:"Zero or First?",q:"If you mix red and yellow, you get orange.",o:["Zero","First"],a:0,w:"Zero: it always happens, so present simple in both parts."},
+{g:"Complete the sentence",q:"If you press the button, the door ___.",o:["opens","will opens","opened"],a:0,w:"Zero conditional: present simple in both parts."},
+{g:"Complete the sentence",q:"If she studies hard, she ___ the test.",o:["passed","will pass","will passes"],a:1,w:"First conditional: will + base verb (no -s after will)."},
+{g:"Complete the sentence",q:"If we leave now, we ___ the movie.",o:["caught","catches","will catch"],a:2,w:"First conditional: if + present, will + verb."},
+{g:"Find the error",q:"If it rains, we will to cancel the picnic.",o:["If it will rain, we will cancel the picnic.","If it rains, we will cancel the picnic.","If it rained, we will cancel the picnic."],a:1,w:"After will we use the base verb, without to: we will cancel."},
+{g:"Find the error",q:"If you will mix blue and yellow, you get green.",o:["If you will mix blue and yellow, you will get green.","If you mixed blue and yellow, you get green.","If you mix blue and yellow, you get green."],a:2,w:"No will after if. Zero conditional uses present simple in both parts."},
+{g:"Find the error",q:"If he doesn’t hurry, he miss the train.",o:["If he doesn’t hurry, he will miss the train.","If he won’t hurry, he will miss the train.","If he didn’t hurry, he miss the train."],a:0,w:"First conditional needs will in the result: he will miss the train."}
+];
+var i,left,tm,lock,T=300,wireEl=document.getElementById("w");
+function $(x){return document.getElementById(x)}
+function show(id){["start","game","end"].forEach(function(x){$(x).classList.toggle("hide",x!==id)})}
+function fmt(s){s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function go(){Q.sort(function(){return Math.random()-.5});i=0;left=T;wireEl.innerHTML=C.map(function(c){return '<div class="wire" style="background:'+c+'"></div>'}).join("");show("game");clearInterval(tm);tm=setInterval(tick,1000);$("t").textContent=fmt(left);load()}
+function tick(){left--;draw();if(left<=0)finish(false)}
+function draw(){$("t").textContent=fmt(left);$("t").classList.toggle("low",left<=30)}
+function load(){var x=Q[i];lock=false;$("tag").textContent="Wire "+(i+1)+" of "+Q.length+" · "+x.g;$("q").textContent=x.q;$("fb").textContent="";$("nx").classList.add("hide");
+$("o").innerHTML="";x.o.forEach(function(t,k){var b=document.createElement("button");b.textContent=t;b.onclick=function(){pick(k,b)};$("o").appendChild(b)})}
+function pick(k,b){if(lock)return;var x=Q[i];
+if(k===x.a){lock=true;b.classList.add("good");wireEl.children[i].classList.add("cut");$("fb").textContent="✅ Snip! Wire cut. "+x.w;
+Array.prototype.forEach.call($("o").children,function(e){e.disabled=true});
+if(i===Q.length-1){setTimeout(function(){finish(true)},1600)}else{$("nx").classList.remove("hide")}}
+else{b.classList.add("bad");b.disabled=true;left-=20;draw();$("fb").textContent="❌ Wrong! −20 seconds. Try again.";var c=document.querySelector(".card");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");if(left<=0)finish(false)}}
+function next(){i++;load()}
+function finish(win){clearInterval(tm);show("end");$("ei").textContent=win?"🎉":"💥";$("et").textContent=win?"You saved the city!":"BOOM!";
+$("es").textContent=win?"Bomb defused with "+fmt(left)+" left. Great job with Zero and First conditionals!":"Time ran out. Remember: Zero = facts (if + present, present). First = real future (if + present, will + verb).";
+if(!win){document.body.classList.add("boom");setTimeout(function(){document.body.classList.remove("boom")},1900)}}
+</script>
+</body>
+</html>
